@@ -64,15 +64,15 @@ def p3():
     with console.status("Preparing to install wine...", spinner="earth") as status:
 
         status.update("Adding i386 architecture support")
-        # run(["sudo", "dpkg", "--add-architecture", "i386"], check=True)
-        # run(["sudo", "apt", "update"], check=True)
+        run(["sudo", "dpkg", "--add-architecture", "i386"], check=True)
+        run(["sudo", "apt", "update"], check=True)
 
         status.update("Installing wine")
-        # run([
-        #     "sudo", "apt", "install", "-y",
-        #     "wine", "wine32", "wine64",
-        #     "libwine", "libwine:i386", "fonts-wine"
-        # ], check=True)
+        run([
+            "sudo", "apt", "install", "-y",
+            "wine", "wine32", "wine64",
+            "libwine", "libwine:i386", "fonts-wine"
+        ], check=True)
 
         status.update("Installing upstream Winetricks")
 
