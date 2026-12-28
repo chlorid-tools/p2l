@@ -1,10 +1,24 @@
+import sys
+
+from pathlib import Path
 from rich import print
 import platform
 import shutil
+from rich.prompt import Prompt
 from rich.table import Table
+from rich.console import Console
 from subprocess import run
+from time import sleep
+import os
 
 MIN_STORAGE = 30 * 1024**3 # Set 30GiB as minimal storage for installation, can be overridden
+P2_DIR = Path.home() / ".local/share/org.chlorid.tools.p2l"
+WINE_PREFIX = P2_DIR / "wine"
+WINETRICKS = Path.home() / ".local/bin/winetricks"
+PLAYER2_EXE = P2_DIR / "player2.exe"
+
+# We'll use this for the nice spinner thingy :p
+console = Console()
 
 def clear():
     run("clear")
@@ -24,4 +38,94 @@ def p2():
     table.add_column("Free Space", justify="center")
     table.add_row(distro, distro_like, str(freedisk))
     print(table)
+    if freedisk <= MIN_STORAGE:
+        print("[bold yellow on red] BEFORE CONTINUING [/bold yellow on red]")
+        print("The Free Disk amount is under the recommended amount,\n You can either continue with [bold red]no support[/bold red] or cancel and clean free some storage.")
+        confirm = Prompt.ask("Continue (case sensitive)", default="n", choices=["y", "n"])
+        if confirm == "n":
+            sys.exit()
+    print("In the next step, you'll be asked for sudo permissions")
+    p3()
+
+
+def p3():
+    clear()
+
+    # Create directories
+    P2_DIR.mkdir(parents=True, exist_ok=True)
+    WINE_PREFIX.mkdir(parents=True, exist_ok=True)
+    WINETRICKS.parent.mkdir(parents=True, exist_ok=True)
+
+    # Prepare Wine environment
+    env = os.environ.copy()
+    env["WINEPREFIX"] = str(WINE_PREFIX)
+    env["WINEARCH"] = "win64"
+
+    with console.status("Preparing to install wine...", spinner="earth") as status:
+
+        status.update("Adding i386 architecture support")
+        # run(["sudo", "dpkg", "--add-architecture", "i386"], check=True)
+        # run(["sudo", "apt", "update"], check=True)
+
+        status.update("Installing wine")
+        # run([
+        #     "sudo", "apt", "install", "-y",
+        #     "wine", "wine32", "wine64",
+        #     "libwine", "libwine:i386", "fonts-wine"
+        # ], check=True)
+
+        status.update("Installing upstream Winetricks")
+
+        run([
+            "curl", "-fL",
+            "https://raw.githubusercontent.com/Winetricks/winetricks/master/src/winetricks",
+            "-o", str(WINETRICKS)
+        ], check=True)
+
+        WINETRICKS.chmod(0o755)
+
+        status.update("Done!")
+
+    print("[bold green]Finished![/bold green] Now configuring wineprefix")
+
+    with console.status("Configuring wineprefix...", spinner="bouncingBar") as status:
+
+        status.update("Creating wineprefix player2")
+
+        run(["wineboot", "--init"], env=env, check=True)
+
+        status.update("Done!")
+
+    print("[bold green]Finished![/bold green] Now installing core toolboxes")
+
+    print(
+        "In the next step you may need to interact with installation dialogs. "
+        "Please stay nearby."
+    )
+
+    with console.status("Installing core toolboxes", spinner="bouncingBar") as status:
+
+        run([
+            str(WINETRICKS),
+            "vcrun2022",
+            "webview2"
+        ], env=env, check=True)
+
+        status.update("Done!")
+
+        sleep(1)
+
+        status.update("Installing Player2")
+
+        run([
+            "curl", "-fL",
+            "https://downloadclient.player2.game/win/player2.exe",
+            "-o", str(PLAYER2_EXE)
+        ], check=True)
+
+    # Launch outside the spinner so Wine can interact with the terminal.
+    run(["wine", str(PLAYER2_EXE)], env=env, check=True)
+
+    clear()
+    print("[bold green]Done![/bold green]")
 
