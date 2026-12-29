@@ -1,7 +1,7 @@
 [project]
 name = "p2l"
 version = "0.1.0"
-description = "Add your description here"
+description = "Player2 Installer for Linux(mostly debian) based distros"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
