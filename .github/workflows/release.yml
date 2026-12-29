@@ -1,0 +1,50 @@
+name: Build and Release P2L
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Linux Binary
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.13
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Build executable
+        run: |
+          uv run pyinstaller \
+            --onefile \
+            --clean \
+            --name p2l \
+            src/main.py
+
+      - name: Prepare release binary
+        run: |
+          chmod +x dist/p2l
+          mv dist/p2l dist/p2l-linux-x86_64
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/p2l-linux-x86_64
