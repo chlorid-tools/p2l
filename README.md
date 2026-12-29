@@ -28,6 +28,7 @@ If your distribution is not on here, please try using P2L on it and send us your
 <summary>Way 1: Automated Script(recommended)</summary>
 <br>
 This script downloads the p2l binary into a temporary directory and does most of the stuff for you.
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/chlorid-tools/p2l/refs/heads/main/installer.sh | bash
 ```
@@ -38,6 +39,7 @@ curl -fsSL https://raw.githubusercontent.com/chlorid-tools/p2l/refs/heads/main/i
 <summary>Way 2: Manually downloading the binary</summary>
 <br>
 This way is made for distros that aren't supported by the script(like nixOS).
+
 ```bash
 mkdir -p ~/.local/share/org.chlorid.tools.p2l/tmp-installer
 wget -O ~/.local/share/org.chlorid.tools.p2l/tmp-installer/p2l https://github.com/chlorid-tools/p2l/releases/latest/download/p2l-linux-x86_64
