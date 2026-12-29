@@ -62,17 +62,30 @@ def p3():
     env["WINEARCH"] = "win64"
 
     with console.status("Preparing to install wine...", spinner="earth") as status:
+        info = platform.freedesktop_os_release()
 
-        status.update("Adding i386 architecture support")
-        run(["sudo", "dpkg", "--add-architecture", "i386"], check=True)
-        run(["sudo", "apt", "update"], check=True)
+        distro = info.get("ID", "").lower()
+        distro_like = info.get("ID_LIKE", "").lower().split()
 
-        status.update("Installing wine")
-        run([
-            "sudo", "apt", "install", "-y",
-            "wine", "wine32", "wine64",
-            "libwine", "libwine:i386", "fonts-wine"
-        ], check=True)
+        supported = ("debian")
+
+        if distro not in supported and not any(
+                compatible in supported for compatible in distro_like
+        ):
+            print("[bold yellow on red] THE WINE INSTALLATION PART WAS SKIPPED[/bold yellow on red]\n Since this system is unsupported, we don't know it's package manager and cannot install wine,\nWe will check now if Wine is installed, if it isn't, please do.")
+            if shutil.which("wine") is None:
+                print("[bold yellow on red]WINE WAS NOT FOUND, PLEASE INSTALL IT USING YOUR PACKAGE MANAGER[/bold yellow on red]")
+        else:
+            status.update("Adding i386 architecture support")
+            run(["sudo", "dpkg", "--add-architecture", "i386"], check=True)
+            run(["sudo", "apt", "update"], check=True)
+
+            status.update("Installing wine")
+            run([
+                "sudo", "apt", "install", "-y",
+                "wine", "wine32", "wine64",
+                "libwine", "libwine:i386", "fonts-wine"
+            ], check=True)
 
         status.update("Installing upstream Winetricks")
 
