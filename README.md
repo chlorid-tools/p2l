@@ -30,7 +30,7 @@ If your distribution is not on here, please try using P2L on it and send us your
 This script downloads the p2l binary into a temporary directory and does most of the stuff for you.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/chlorid-tools/p2l/refs/heads/main/installer.sh | bash
+curl -fsSL https://raw.githubusercontent.com/chlorid-tools/p2l/refs/heads/main/install.sh | bash
 ```
 </details>
 
