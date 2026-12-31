@@ -9,6 +9,6 @@ if [[ -r /dev/tty ]]; then
     "$HOME/.local/share/org.chlorid.tools.p2l/tmp-installer/p2l" </dev/tty
 else
     echo "[error] p2l needs an interactive terminal."
-    echo "Download and run the installer from a terminal, or use a non-interactive option."
+    echo "Download and run the installer from a terminal."
     exit 1
 fi
