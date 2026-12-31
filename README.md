@@ -7,7 +7,7 @@
 >
 > **Attention #2 ℹ️**
 >
-> This project is **__very__** barebones for now. please visit it later.
+> Wine or any other wine-ish project does not officially support WebView2, it's a question of luck if it works or not. I couldn't find the issue.
 
 # p2l
 Player2 GNU+Linux Installer
